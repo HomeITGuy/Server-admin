@@ -1,0 +1,55 @@
+# PowerShell Script: Inspect Storage Pool and RAID Health
+# Author: Wilson
+# Date: July 2026
+# Description:
+#   This script checks the health and configuration of your Storage Spaces pool and virtual disk.
+#   It displays physical disk status, virtual disk resiliency, storage jobs, and fault domain layout.
+#   Use this script to monitor your RAID (Parity) setup and ensure all drives are healthy.
+
+# -----------------------------
+# SECTION 1: Check Physical Disk Health
+# -----------------------------
+# Lists all physical disks in the specified storage pool and shows their health and operational status.
+Get-StoragePool -FriendlyName "SoFlo-Media-Storage01" | Get-PhysicalDisk | \
+    Format-Table FriendlyName, HealthStatus, OperationalStatus, Usage
+
+# -----------------------------
+# SECTION 2: Check Virtual Disk Health
+# -----------------------------
+# Displays virtual disk details including resiliency type (Parity), health, and efficiency.
+Get-VirtualDisk -FriendlyName "Media" | \
+    Format-Table FriendlyName, ResiliencySettingName, HealthStatus, OperationalStatus, Size, FootprintOnPool, StorageEfficiency
+
+# -----------------------------
+# SECTION 3: Generate Storage Health Report
+# -----------------------------
+# Provides a summary report of the entire storage pool's health.
+Get-StoragePool -FriendlyName "SoFlo-Media-Storage01" | Get-StorageHealthReport
+
+# -----------------------------
+# SECTION 4: Monitor Active Storage Jobs
+# -----------------------------
+# Shows rebuild or optimization progress when replacing drives or expanding the pool.
+Get-StorageJob
+
+# -----------------------------
+# SECTION 5: Verify Fault Domain Redundancy
+# -----------------------------
+# Confirms how parity stripes are distributed across disks for redundancy.
+Get-VirtualDisk -FriendlyName "Media" | Get-StorageFaultDomain
+
+# -----------------------------
+# SECTION 6: Quick Health Snapshot
+# -----------------------------
+# Displays a concise summary of disk health for quick checks.
+Get-StoragePool -FriendlyName "SoFlo-Media-Storage01" | Get-PhysicalDisk | \
+    Format-Table FriendlyName, HealthStatus
+
+# -----------------------------
+# END OF SCRIPT
+# -----------------------------
+# Save this file as: Check-StorageHealth.ps1
+# Run it in PowerShell ISE or terminal with Administrator privileges.
+# Example:
+#   PS C:\> .\Check-StorageHealth.ps1
+# -----------------------------
